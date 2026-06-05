@@ -1,16 +1,12 @@
 # NoteSphere
 
-A workspace-centric collaborative platform that enables teams to create, organize, and manage notes in real time while leveraging AI-powered features for improved productivity and knowledge management.
-
-## Overview
-
-NoteSphere combines real-time collaboration, workspace management, AI assistance, and analytics into a single platform. It is designed for teams, organizations, and student groups that need a centralized space for documentation, discussions, and knowledge sharing.
+A real-time collaborative notes platform that enables teams to create, organize, and manage notes within shared workspaces. NoteSphere combines collaboration, workspace management, AI-powered assistance, and analytics into a single platform.
 
 ## Problem Statement
 
-Teams often rely on multiple tools for note-taking, communication, task tracking, and collaboration. This leads to scattered information and reduced productivity.
+Teams often use multiple applications for note-taking, communication, task tracking, and knowledge sharing. This leads to scattered information, reduced productivity, and difficulty managing team knowledge.
 
-NoteSphere addresses this problem by providing a unified workspace where users can collaborate on notes, track discussions, extract tasks, and gain insights through AI-powered features.
+NoteSphere provides a centralized workspace where users can collaborate on notes, discuss ideas, track activities, and leverage AI-powered features to improve productivity.
 
 ## Features
 
@@ -18,7 +14,7 @@ NoteSphere addresses this problem by providing a unified workspace where users c
 
 * User Registration and Login
 * JWT Authentication
-* Password Encryption
+* Password Encryption using Spring Security
 * Role-Based Access Control (RBAC)
 
 ### Workspace Management
@@ -37,23 +33,24 @@ NoteSphere addresses this problem by providing a unified workspace where users c
 
 ### AI-Powered Features
 
-* Note Summarization
+* AI Note Summarization
 * Automatic Task Extraction
 * Smart Semantic Search
 * Keyword Highlighting
+* AI Workspace Assistant
 
-### Version History & Analytics
+### Analytics & Version History
 
-* Edit Tracking
-* Version Recovery
-* User Contribution Analytics
+* User Contribution Tracking
 * Workspace Activity Insights
+* Edit History Tracking
+* Version Recovery
 
 ## AI Workspace Assistant
 
-The AI Workspace Assistant allows users to interact with workspace content using natural language.
+Users can interact with workspace content using natural language.
 
-Example queries:
+Example Queries:
 
 * What tasks are pending?
 * Summarize today's discussions.
@@ -61,32 +58,42 @@ Example queries:
 * Who contributed the most?
 * What was discussed about authentication?
 
+The assistant analyzes notes, comments, and discussions to provide intelligent responses.
+
 ## Technology Stack
 
-| Layer                   | Technology             |
-| ----------------------- | ---------------------- |
-| Frontend                | React.js, Tailwind CSS |
-| Backend                 | Node.js, Express.js    |
-| Database                | MongoDB                |
-| Real-Time Communication | Socket.IO              |
-| AI Integration          | OpenAI API             |
-| Version Control         | Git & GitHub           |
+| Layer                   | Technology                    |
+| ----------------------- | ----------------------------- |
+| Frontend                | React.js, Tailwind CSS, Axios |
+| Backend                 | Spring Boot                   |
+| Security                | Spring Security, JWT          |
+| Database                | PostgreSQL                    |
+| ORM                     | Spring Data JPA, Hibernate    |
+| Real-Time Communication | WebSocket                     |
+| AI Integration          | OpenAI API                    |
+| Version Control         | Git & GitHub                  |
 
-## Workflow
+## System Workflow
 
 ```text
-User Login/Register
+User Login / Register
         ↓
 Create or Join Workspace
         ↓
-Create & Collaborate on Notes
+Assign Workspace Roles
         ↓
-Real-Time Synchronization
+Create Shared Notes
+        ↓
+Real-Time Collaboration
+        ↓
+Comments & Discussions
         ↓
 AI Processing
 (Summary, Search, Task Extraction)
         ↓
-Analytics & Insights
+Version History
+        ↓
+Analytics Dashboard
 ```
 
 ## Key Differentiators
@@ -94,7 +101,7 @@ Analytics & Insights
 * AI Workspace Assistant
 * Automatic Task Extraction
 * Advanced Role-Based Access Control
-* Real-Time Collaboration
+* Real-Time Collaborative Editing
 * Workspace Analytics Dashboard
 * Centralized Knowledge Management
 
