@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Scrollbar for Notion Aesthetics */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E1E1E0;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C4C4C2;
+}
+
+/* TipTap Editor Styles */
+.tiptap {
+  outline: none;
+  min-height: calc(100vh - 250px);
+}
+
+.tiptap p {
+  margin: 0.5em 0;
+  line-height: 1.6;
+}
+
+.tiptap h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+  border-bottom: 1px solid #E8E8E8;
+  padding-bottom: 0.2em;
+  color: #1A1A1A;
+}
+
+.tiptap h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
+  color: #222222;
+}
+
+.tiptap h3 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-top: 0.8em;
+  margin-bottom: 0.2em;
+  color: #333333;
+}
+
+.tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.tiptap li {
+  margin: 0.2em 0;
+}
+
+.tiptap blockquote {
+  border-left: 3px solid #37352F;
+  padding-left: 1em;
+  font-style: italic;
+  color: #646462;
+  margin: 1em 0;
+}
+
+.tiptap code {
+  background-color: #F1F1EF;
+  color: #EB5757;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.tiptap pre {
+  background: #F7F7F5;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  overflow-x: auto;
+  border: 1px solid #E8E8E8;
+  font-family: monospace;
+  margin: 1em 0;
+}
+
+.tiptap pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.85em;
+}
+
+/* TipTap Editor Placeholder */
+.tiptap p.is-editor-empty:first-child::before {
+  color: #C4C4C2;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+:root {
+  --notion-bg: #FFFFFF;
+  --notion-text: #37352F;
+  --notion-sidebar: #FBFBFA;
+  --notion-border: #E8E8E8;
+  --notion-hover: #EFEFED;
+  --notion-focus: #2EAADC;
+  --notion-secondary: #8F8E8C;
+  --notion-light-yellow: #FDF6E2;
+}
+
+.dark {
+  --notion-bg: #121212;
+  --notion-text: #E3E3E2;
+  --notion-sidebar: #1A1A1A;
+  --notion-border: #2D2D2D;
+  --notion-hover: #262626;
+  --notion-focus: #2EAADC;
+  --notion-secondary: #9B9A97;
+  --notion-light-yellow: #3F3A22;
+
+  color-scheme: dark;
+}
+
+/* Dark Mode Utility Class Overrides */
+.dark body {
+  background-color: #121212 !important;
+  color: #E3E3E2 !important;
+}
+
+.dark .bg-white {
+  background-color: #1A1A1A !important;
+}
+
+.dark .bg-slate-50 {
+  background-color: #121212 !important;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1C1C1C !important;
+}
+
+.dark .bg-slate-200 {
+  background-color: #2F2F2F !important;
+}
+
+.dark .text-slate-800 {
+  color: #E2E8F0 !important;
+}
+
+.dark .text-slate-700 {
+  color: #CBD5E1 !important;
+}
+
+.dark .text-slate-900 {
+  color: #F8FAFC !important;
+}
+
+.dark .text-slate-600 {
+  color: #94A3B8 !important;
+}
+
+.dark .text-slate-500 {
+  color: #64748B !important;
+}
+
+.dark .border-slate-200 {
+  border-color: #2D2D2D !important;
+}
+
+.dark .border-slate-100 {
+  border-color: #1F2937 !important;
+}
+
+.dark .hover\:bg-slate-50:hover {
+  background-color: #262626 !important;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: #2F2F2F !important;
+}
+
+/* Hardcoded hex overrides for dark mode */
+.dark .bg-\[\#FAF9F6\] {
+  background-color: #121212 !important;
+}
+
+.dark .bg-\[\#F2F1EC\] {
+  background-color: #2D2D2D !important;
+}
+
+.dark .bg-slate-100\/80 {
+  background-color: rgba(26, 26, 26, 0.8) !important;
+}
+
+.dark .bg-white\/40 {
+  background-color: rgba(26, 26, 26, 0.4) !important;
+}
+
+.dark .text-purple-700 {
+  color: #C084FC !important;
+}
+
+.dark .text-blue-700 {
+  color: #60A5FA !important;
+}
+
+.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+.dark .text-emerald-700 {
+  color: #34D399 !important;
+}
+
+/* TipTap Editor Dark Mode adjustments */
+.dark .tiptap h1 {
+  border-bottom: 1px solid #2F2F2F;
+  color: #FFFFFF;
+}
+
+.dark .tiptap h2 {
+  color: #E3E3E2;
+}
+
+.dark .tiptap h3 {
+  color: #CCCCCC;
+}
+
+.dark .tiptap code {
+  background-color: #2A2A2A;
+  color: #FFAAAA;
+}
+
+.dark .tiptap pre {
+  background: #1E1E1E;
+  border: 1px solid #2F2F2F;
+}

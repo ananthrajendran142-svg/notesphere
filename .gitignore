@@ -1,0 +1,30 @@
+# Node modules
+node_modules/
+**/node_modules/
+
+# Java build
+target/
+**/target/
+
+# React build
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# JDK
+jdk17/
+
+# OS
+.DS_Store
+Thumbs.db
