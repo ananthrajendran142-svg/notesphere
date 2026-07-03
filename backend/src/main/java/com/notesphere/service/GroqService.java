@@ -109,11 +109,18 @@ public class GroqService {
             return new AiTasksResponse(tasks);
         }
 
-        String systemPrompt = "You are NoteSphere's task extractor. Read the text and extract tasks, assignees, and deadlines. " +
-                "Respond ONLY with a JSON array where each object has the fields: 'task', 'assignedTo', and 'deadline'. " +
-                "If a field is missing/unknown, use null. Example output format:\n" +
-                "[{\"task\":\"Finish database setup\",\"assignedTo\":\"Trishanth\",\"deadline\":\"Friday\"}]\n" +
-                "Do not add markdown backticks or other text, just raw JSON.";
+        String systemPrompt = "You are NoteSphere's intelligent task extractor. Carefully analyze the provided text and extract ALL actionable tasks, to-dos, assignments, action items, or things that need to be done. " +
+                "Even if the text is informational or educational, try to identify implied tasks such as 'Learn X', 'Review Y', 'Practice Z', 'Set up environment for X', etc.\n\n" +
+                "Rules:\n" +
+                "1. Respond ONLY with a valid JSON array. No markdown, no backticks, no explanation text.\n" +
+                "2. Each object in the array must have exactly these fields: 'task' (string, the action item), 'assignedTo' (string or null), 'deadline' (string or null).\n" +
+                "3. If no explicit assignee is mentioned, set 'assignedTo' to null.\n" +
+                "4. If no explicit deadline is mentioned, set 'deadline' to null.\n" +
+                "5. The 'task' field must NEVER be null or empty — every entry must have a meaningful task description.\n" +
+                "6. If you truly cannot find any tasks at all, return an empty array: []\n" +
+                "7. Extract at least 2-5 tasks when possible by breaking down broad topics into actionable steps.\n\n" +
+                "Example output:\n" +
+                "[{\"task\":\"Finish database setup\",\"assignedTo\":\"Trishanth\",\"deadline\":\"Friday\"},{\"task\":\"Review API documentation\",\"assignedTo\":null,\"deadline\":null}]";
 
         String aiResult = callGroq(systemPrompt, cleanText);
 
@@ -126,29 +133,47 @@ public class GroqService {
 
         try {
             // Attempt to clean JSON in case AI wrapped it in markdown codeblocks
-            if (aiResult.contains("```json")) {
-                aiResult = aiResult.substring(aiResult.indexOf("```json") + 7);
-                aiResult = aiResult.substring(0, aiResult.indexOf("```"));
-            } else if (aiResult.contains("```")) {
-                aiResult = aiResult.substring(aiResult.indexOf("```") + 3);
-                aiResult = aiResult.substring(0, aiResult.indexOf("```"));
+            String cleaned = aiResult.trim();
+            if (cleaned.contains("```json")) {
+                cleaned = cleaned.substring(cleaned.indexOf("```json") + 7);
+                cleaned = cleaned.substring(0, cleaned.indexOf("```"));
+            } else if (cleaned.contains("```")) {
+                cleaned = cleaned.substring(cleaned.indexOf("```") + 3);
+                if (cleaned.contains("```")) {
+                    cleaned = cleaned.substring(0, cleaned.indexOf("```"));
+                }
             }
-            aiResult = aiResult.trim();
+            cleaned = cleaned.trim();
 
-            JsonNode arrayNode = objectMapper.readTree(aiResult);
+            // Try to find JSON array if there's extra text around it
+            if (!cleaned.startsWith("[")) {
+                int bracketStart = cleaned.indexOf("[");
+                int bracketEnd = cleaned.lastIndexOf("]");
+                if (bracketStart >= 0 && bracketEnd > bracketStart) {
+                    cleaned = cleaned.substring(bracketStart, bracketEnd + 1);
+                }
+            }
+
+            JsonNode arrayNode = objectMapper.readTree(cleaned);
             if (arrayNode.isArray()) {
                 for (JsonNode node : arrayNode) {
+                    String taskText = node.path("task").asText(null);
+                    // Skip entries with null or empty task text
+                    if (taskText == null || taskText.trim().isEmpty() || "null".equalsIgnoreCase(taskText.trim())) {
+                        continue;
+                    }
                     tasks.add(new AiTaskDto(
-                            node.path("task").asText(null),
+                            taskText.trim(),
                             node.path("assignedTo").asText(null),
                             node.path("deadline").asText(null)
                     ));
                 }
             }
         } catch (Exception e) {
-            System.err.println("JSON parse error in task extractor: " + e.getMessage() + " for content: " + aiResult);
-            // Fallback: simple text parsing
-            tasks.add(new AiTaskDto("Extracted Text: " + cleanText, "Unknown", "Unknown"));
+            System.err.println("JSON parse error in task extractor: " + e.getMessage() + " | Raw AI response: " + aiResult);
+            // Fallback: create a meaningful task from the content itself
+            String fallbackTask = cleanText.length() > 100 ? cleanText.substring(0, 97) + "..." : cleanText;
+            tasks.add(new AiTaskDto("Review: " + fallbackTask, null, null));
         }
 
         return new AiTasksResponse(tasks);

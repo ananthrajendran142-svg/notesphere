@@ -367,32 +367,13 @@ const WorkspaceKanbanPage = () => {
             <h1 className="text-xl font-bold tracking-tight">Kanban Task Board</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Organize work items, assign roles, and scan notes for checklists.
+            Organize work items and assign tasks.
           </p>
         </div>
 
         {/* Action Buttons */}
         {isOwnerOrAdmin && (
           <div className="flex items-center gap-2">
-            {/* AI Task Scanner Button */}
-            <button
-              onClick={handleAiScan}
-              disabled={scanning}
-              className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all duration-200 active:scale-[0.98] disabled:opacity-50 select-none cursor-pointer"
-            >
-              {scanning ? (
-                <>
-                  <Loader2 className="animate-spin" size={14} />
-                  <span>Scanning notes...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="animate-pulse" size={14} />
-                  <span>AI Scan Notes for Tasks</span>
-                </>
-              )}
-            </button>
-
             {/* Add Task Button */}
             <button
               onClick={() => setShowAddModal(true)}

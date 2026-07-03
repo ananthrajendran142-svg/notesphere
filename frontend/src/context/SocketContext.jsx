@@ -21,7 +21,7 @@ export const SocketProvider = ({ children }) => {
       return;
     }
 
-    const socketUrl = 'http://localhost:8080/ws';
+    const socketUrl = 'http://localhost:8082/ws';
     const client = new Client({
       webSocketFactory: () => new SockJS(socketUrl, null, { withCredentials: true }),
       connectHeaders: {},

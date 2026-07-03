@@ -7,16 +7,8 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// Automatically inject JWT token into requests
-api.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+// Auth is handled exclusively via HttpOnly cookies (withCredentials: true).
+// No token is stored in sessionStorage or sent via Authorization header.
 
 export const authAPI = {
   login: (email, password) => api.post('/api/auth/login', { email, password }),

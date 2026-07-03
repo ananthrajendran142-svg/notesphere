@@ -37,7 +37,6 @@ public class AuthDtos {
     }
 
     public static class AuthResponse {
-        private String token;
         private Long id;
         private String name;
         private String email;
@@ -45,16 +44,12 @@ public class AuthDtos {
 
         public AuthResponse() {}
 
-        public AuthResponse(String token, Long id, String name, String email, boolean isSuperAdmin) {
-            this.token = token;
+        public AuthResponse(Long id, String name, String email, boolean isSuperAdmin) {
             this.id = id;
             this.name = name;
             this.email = email;
             this.isSuperAdmin = isSuperAdmin;
         }
-
-        public String getToken() { return token; }
-        public void setToken(String token) { this.token = token; }
 
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
