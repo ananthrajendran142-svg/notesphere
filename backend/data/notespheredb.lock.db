@@ -1,6 +1,6 @@
 #FileLock
-#Fri Jul 03 11:12:31 IST 2026
-server=10.201.87.3\:60266
-hostName=Ananth
+#Fri Jul 03 14:33:16 IST 2026
+server=10.20.8.117\:55978
+hostName=10.20.8.117
 method=file
-id=19f267ffa32a0bba4c882460ce5f585685d9c4acd12
+id=19f2737c4e1dde04aac4d5f41ff6527cd08de54f7a7
