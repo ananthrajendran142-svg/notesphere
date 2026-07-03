@@ -26,9 +26,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request, jakarta.servlet.http.HttpServletResponse httpResponse) {
-        AuthResponse response = authService.login(request);
-        setCookie(httpResponse, response.getToken());
-        return ResponseEntity.ok(response);
+        AuthService.LoginResult result = authService.login(request);
+        setSecureCookie(httpResponse, result.getToken());
+        return ResponseEntity.ok(result.getResponse());
     }
 
     @PostMapping("/google")
@@ -36,9 +36,9 @@ public class AuthController {
         String email = (String) request.get("email");
         String name = (String) request.get("name");
         boolean isSignUp = Boolean.TRUE.equals(request.get("isSignUp"));
-        AuthResponse response = authService.googleLogin(email, name, isSignUp);
-        setCookie(httpResponse, response.getToken());
-        return ResponseEntity.ok(response);
+        AuthService.LoginResult result = authService.googleLogin(email, name, isSignUp);
+        setSecureCookie(httpResponse, result.getToken());
+        return ResponseEntity.ok(result.getResponse());
     }
 
     @PostMapping("/logout")
@@ -48,7 +48,7 @@ public class AuthController {
                 .secure(false)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite("Strict")
                 .build();
         httpResponse.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
         return ResponseEntity.ok().build();
@@ -60,17 +60,24 @@ public class AuthController {
             return ResponseEntity.status(401).build();
         }
         User user = userDetails.getUser();
-        AuthResponse response = new AuthResponse(null, user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
+        AuthResponse response = new AuthResponse(user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
         return ResponseEntity.ok(response);
     }
 
-    private void setCookie(jakarta.servlet.http.HttpServletResponse httpResponse, String token) {
+    /**
+     * Sets JWT as a secure HttpOnly cookie.
+     * - httpOnly: prevents JavaScript access (XSS protection)
+     * - sameSite Strict: prevents CSRF by blocking cross-origin cookie sending
+     * - path /: sent for all API routes
+     * - secure false: set to true in production (requires HTTPS)
+     */
+    private void setSecureCookie(jakarta.servlet.http.HttpServletResponse httpResponse, String token) {
         org.springframework.http.ResponseCookie cookie = org.springframework.http.ResponseCookie.from("token", token)
                 .httpOnly(true)
-                .secure(false) // local dev on http
+                .secure(false) // Set to true in production (HTTPS)
                 .path("/")
                 .maxAge(24 * 60 * 60) // 1 day
-                .sameSite("Lax")
+                .sameSite("Strict") // Hardened from "Lax" — blocks cross-origin requests
                 .build();
         httpResponse.addHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
     }

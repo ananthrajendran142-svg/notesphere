@@ -47,28 +47,21 @@ public class DbInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Always reset on startup to clean up all other users and keep only Super Admin
+        // Only seed database if the Super Admin user is not present
+        if (!userRepository.existsByEmail("admin@notesphere.com")) {
+            System.out.println("--- Seeding Initial NoteSphere Database ---");
+            try {
+                // Seed Super Admin
+                User admin = new User("System Admin", "admin@notesphere.com", passwordEncoder.encode("admin123"), true);
+                userRepository.save(admin);
 
-        System.out.println("--- Resetting NoteSphere Database: Cleaning up all tables safely ---");
-        try {
-            commentRepository.deleteAll();
-            attachmentRepository.deleteAll();
-            versionHistoryRepository.deleteAll();
-            workspaceTaskRepository.deleteAll();
-            memberRepository.deleteAll();
-            noteRepository.deleteAll();
-            auditLogRepository.deleteAll();
-            notificationRepository.deleteAll();
-            workspaceRepository.deleteAll();
-            userRepository.deleteAll();
-        } catch (Exception e) {
-            System.out.println("Error during database reset: " + e.getMessage());
-            e.printStackTrace();
+                System.out.println("--- NoteSphere Database Seeding Complete ---");
+            } catch (Exception e) {
+                System.out.println("Error during database seeding: " + e.getMessage());
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("--- NoteSphere Database already seeded, skipping initialization ---");
         }
-
-        // Seed Super Admin
-        User admin = new User("System Admin", "admin@notesphere.com", passwordEncoder.encode("admin123"), true);
-        userRepository.save(admin);
-        System.out.println("--- NoteSphere Database Reset Complete: Super Admin ONLY ---");
     }
 }

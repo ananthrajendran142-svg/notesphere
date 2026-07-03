@@ -1,6 +1,6 @@
 #FileLock
-#Sun Jun 28 03:04:23 IST 2026
-server=192.168.29.237\:54300
-hostName=LAPTOP-DOMNBRDE
+#Fri Jul 03 11:12:31 IST 2026
+server=10.201.87.3\:60266
+hostName=Ananth
 method=file
-id=19f0b01501a4cc4c35dc187c4fb7f71e6857512ea0d
+id=19f267ffa32a0bba4c882460ce5f585685d9c4acd12

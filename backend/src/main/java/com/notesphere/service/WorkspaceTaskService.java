@@ -1,6 +1,7 @@
 package com.notesphere.service;
 
 import com.notesphere.dto.WorkspaceTaskDtos.*;
+import com.notesphere.dto.AiDtos.*;
 import com.notesphere.model.*;
 import com.notesphere.repository.NoteRepository;
 import com.notesphere.repository.UserRepository;
@@ -26,6 +27,8 @@ public class WorkspaceTaskService {
     private final NoteRepository noteRepository;
     private final EmailService emailService;
     private final NotificationService notificationService;
+    private final com.notesphere.repository.WorkspaceMemberRepository memberRepository;
+    private final GroqService groqService;
 
     public WorkspaceTaskService(WorkspaceTaskRepository taskRepository,
                                 WorkspaceRepository workspaceRepository,
@@ -34,7 +37,9 @@ public class WorkspaceTaskService {
                                 AuditLogService auditLogService,
                                 NoteRepository noteRepository,
                                 EmailService emailService,
-                                NotificationService notificationService) {
+                                NotificationService notificationService,
+                                com.notesphere.repository.WorkspaceMemberRepository memberRepository,
+                                GroqService groqService) {
         this.taskRepository = taskRepository;
         this.workspaceRepository = workspaceRepository;
         this.userRepository = userRepository;
@@ -43,6 +48,8 @@ public class WorkspaceTaskService {
         this.noteRepository = noteRepository;
         this.emailService = emailService;
         this.notificationService = notificationService;
+        this.memberRepository = memberRepository;
+        this.groqService = groqService;
     }
 
     @Transactional(readOnly = true)
@@ -70,12 +77,6 @@ public class WorkspaceTaskService {
         if (request.getAssignedUserId() != null) {
             assignedUser = userRepository.findById(request.getAssignedUserId())
                     .orElseThrow(() -> new IllegalArgumentException("Assigned user not found"));
-            // Prevent admin or super admin from assigning a task to themselves
-            if (user.isSuperAdmin() || user.getRoles().contains(com.notesphere.model.WorkspaceRole.ADMIN)) {
-                if (assignedUser.getId().equals(user.getId())) {
-                    throw new SecurityException("Admins cannot assign tasks to themselves. Assign to another user.");
-                }
-            }
         }
 
         TaskStatus status = TaskStatus.TODO;
@@ -119,14 +120,13 @@ public class WorkspaceTaskService {
         WorkspaceTask task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new IllegalArgumentException("Task not found"));
 
-        // 1. Task locking: completed tasks cannot be updated
-        if (task.getStatus() == TaskStatus.DONE) {
-            throw new SecurityException("Completed tasks are locked and cannot be modified");
-        }
-
-        // 2. Assignee rights check: if assigned, only the assignee has rights
+        // 2. Assignee rights check: if assigned, only the assignee or workspace admins have rights
         if (task.getAssignedUser() != null && !task.getAssignedUser().getId().equals(user.getId())) {
-            throw new SecurityException("Once a task is assigned, only the assignee has rights to it");
+            try {
+                workspaceService.checkPermission(task.getWorkspace(), user, List.of(WorkspaceRole.OWNER, WorkspaceRole.ADMIN));
+            } catch (SecurityException e) {
+                throw new SecurityException("Once a task is assigned, only the assignee or workspace admins have rights to it");
+            }
         }
 
         // 3. Fallback standard membership permission check if not assigned
@@ -153,14 +153,8 @@ public class WorkspaceTaskService {
             } else {
                 if (oldAssigneeId == null || !oldAssigneeId.equals(assignedUserId)) {
                     User assignee = userRepository.findById(assignedUserId)
-        .orElseThrow(() -> new IllegalArgumentException("Assignee user not found"));
-    // Prevent admin or super admin from assigning a task to themselves
-    if (user.isSuperAdmin() || user.getRoles().contains(com.notesphere.model.WorkspaceRole.ADMIN)) {
-        if (assignee.getId().equals(user.getId())) {
-            throw new SecurityException("Admins cannot assign tasks to themselves. Assign to another user.");
-        }
-    }
-    task.setAssignedUser(assignee);
+                            .orElseThrow(() -> new IllegalArgumentException("Assignee user not found"));
+                    task.setAssignedUser(assignee);
                     
                     // Send task assignment email and notification
                     emailService.sendTaskAssignmentEmail(assignee.getEmail(), assignee.getName(), task.getTitle(), task.getWorkspace().getName());
@@ -187,11 +181,13 @@ public class WorkspaceTaskService {
         WorkspaceTask task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new IllegalArgumentException("Task not found"));
 
-        if (task.getAssignedUser() != null) {
-            if (!task.getAssignedUser().getId().equals(user.getId())) {
-                throw new SecurityException("Once a task is assigned, only the assignee has rights to it");
+        if (task.getAssignedUser() != null && !task.getAssignedUser().getId().equals(user.getId())) {
+            try {
+                workspaceService.checkPermission(task.getWorkspace(), user, List.of(WorkspaceRole.OWNER, WorkspaceRole.ADMIN));
+            } catch (SecurityException e) {
+                throw new SecurityException("Once a task is assigned, only the assignee or workspace admins have rights to it");
             }
-        } else {
+        } else if (task.getAssignedUser() == null) {
             workspaceService.checkPermission(task.getWorkspace(), user, List.of(WorkspaceRole.OWNER, WorkspaceRole.ADMIN));
         }
 
@@ -288,5 +284,89 @@ public class WorkspaceTaskService {
                 task.getCreatedBy().getName(),
                 task.getCreatedAt()
         );
+    }
+
+    @Transactional
+    public AiTasksResponse extractAndSaveTasksFromNote(Long noteId, User user) {
+        Note note = noteRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found"));
+        
+        Workspace workspace = note.getWorkspace();
+        if (!user.isSuperAdmin()) {
+            workspaceService.checkPermission(workspace, user, List.of(WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.MEMBER));
+        }
+
+        // Get AI response
+        AiTasksResponse aiResponse = groqService.extractTasks(note.getContent());
+
+        // Get workspace members to match assignees
+        List<WorkspaceMember> members = memberRepository.findByWorkspace(workspace);
+
+        // Get existing tasks to prevent duplicates
+        List<WorkspaceTask> existingTasks = taskRepository.findByWorkspaceOrderByCreatedAtDesc(workspace);
+        List<String> existingTitles = existingTasks.stream()
+                .map(t -> t.getTitle().toLowerCase().trim())
+                .collect(Collectors.toList());
+
+        for (AiTaskDto aiTask : aiResponse.getTasks()) {
+            if (aiTask.getTask() == null || aiTask.getTask().trim().isEmpty()) {
+                continue;
+            }
+
+            // Clean title
+            String title = aiTask.getTask().trim();
+            String cleanTitle = title.length() > 80 ? title.substring(0, 77) + "..." : title;
+
+            // Check duplicate
+            if (existingTitles.contains(cleanTitle.toLowerCase().trim())) {
+                continue;
+            }
+
+            // Find matching assigned user
+            User assignedUser = null;
+            if (aiTask.getAssignedTo() != null && !aiTask.getAssignedTo().trim().isEmpty()) {
+                String searchName = aiTask.getAssignedTo().trim().toLowerCase();
+                for (WorkspaceMember member : members) {
+                    if (member.getUser().getName().toLowerCase().contains(searchName) ||
+                        member.getUser().getEmail().toLowerCase().contains(searchName)) {
+                        assignedUser = member.getUser();
+                        break;
+                    }
+                }
+            }
+
+            // Description
+            String desc = "AI auto-extracted from note: " + note.getTitle();
+            if (aiTask.getDeadline() != null && !aiTask.getDeadline().trim().isEmpty()) {
+                desc += "\nDeadline: " + aiTask.getDeadline().trim();
+            }
+
+            WorkspaceTask task = new WorkspaceTask(
+                    cleanTitle,
+                    desc,
+                    TaskStatus.TODO,
+                    workspace,
+                    assignedUser,
+                    user
+            );
+
+            taskRepository.save(task);
+            existingTitles.add(cleanTitle.toLowerCase().trim());
+
+            // Audit Log
+            auditLogService.log("CREATE_TASK", "AI Extracted task: " + task.getTitle(), workspace.getId(), user);
+
+            if (assignedUser != null) {
+                emailService.sendTaskAssignmentEmail(assignedUser.getEmail(), assignedUser.getName(), task.getTitle(), workspace.getName());
+                notificationService.createNotification(
+                        assignedUser,
+                        "You have been assigned the task '" + task.getTitle() + "' in workspace '" + workspace.getName() + "' (extracted from note '" + note.getTitle() + "')",
+                        com.notesphere.model.NotificationType.MENTION,
+                        workspace
+                );
+            }
+        }
+
+        return aiResponse;
     }
 }

@@ -17,10 +17,12 @@ public class AiController {
 
     private final GroqService groqService;
     private final NoteService noteService;
+    private final com.notesphere.service.WorkspaceTaskService taskService;
 
-    public AiController(GroqService groqService, NoteService noteService) {
+    public AiController(GroqService groqService, NoteService noteService, com.notesphere.service.WorkspaceTaskService taskService) {
         this.groqService = groqService;
         this.noteService = noteService;
+        this.taskService = taskService;
     }
 
     @PostMapping("/api/notes/{noteId}/ai/summarize")
@@ -34,8 +36,7 @@ public class AiController {
     @PostMapping("/api/notes/{noteId}/ai/extract-tasks")
     public ResponseEntity<AiTasksResponse> extractTasks(@PathVariable Long noteId,
                                                        @AuthenticationPrincipal UserDetailsImpl userDetails) {
-        NoteDto note = noteService.getNote(noteId, userDetails.getUser());
-        AiTasksResponse response = groqService.extractTasks(note.getContent());
+        AiTasksResponse response = taskService.extractAndSaveTasksFromNote(noteId, userDetails.getUser());
         return ResponseEntity.ok(response);
     }
 

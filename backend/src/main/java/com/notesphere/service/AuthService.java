@@ -15,6 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
+    /** Holds both the JWT (for cookie) and the response DTO (for JSON body) */
+    public static class LoginResult {
+        private final String token;
+        private final AuthResponse response;
+        public LoginResult(String token, AuthResponse response) {
+            this.token = token;
+            this.response = response;
+        }
+        public String getToken() { return token; }
+        public AuthResponse getResponse() { return response; }
+    }
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenUtil jwtTokenUtil;
@@ -62,7 +74,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
@@ -71,18 +83,14 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
         String token = jwtTokenUtil.generateToken(user.getEmail());
-        return new AuthResponse(token, user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
+        AuthResponse response = new AuthResponse(user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
+        return new LoginResult(token, response);
     }
 
     @Transactional
-    public AuthResponse googleLogin(String email, String name, boolean isSignUp) {
+    public LoginResult googleLogin(String email, String name, boolean isSignUp) {
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("Email is required for Google login");
-        }
-
-        boolean exists = userRepository.existsByEmail(email);
-        if (isSignUp && exists) {
-            throw new IllegalArgumentException("Email ID already exists");
         }
 
         User user = userRepository.findByEmail(email).orElseGet(() -> {
@@ -105,7 +113,8 @@ public class AuthService {
         });
 
         String token = jwtTokenUtil.generateToken(user.getEmail());
-        return new AuthResponse(token, user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
+        AuthResponse response = new AuthResponse(user.getId(), user.getName(), user.getEmail(), user.isSuperAdmin());
+        return new LoginResult(token, response);
     }
 
     @Transactional

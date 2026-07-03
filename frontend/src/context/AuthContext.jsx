@@ -10,74 +10,36 @@ export const AuthProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(true);
 
- useEffect(() => {
+  useEffect(() => {
+    const initializeAuth = async () => {
+      // Validate session using HttpOnly cookie (no token in sessionStorage)
+      try {
+        const response = await authAPI.getMe();
+        const { id, name, email, isSuperAdmin, superAdmin } = response.data;
+        const isAdmin = isSuperAdmin !== undefined ? isSuperAdmin : (superAdmin ?? false);
 
-  const initializeAuth = async () => {
+        const currentUser = { id, name, email, isSuperAdmin: isAdmin };
+        setUser(currentUser);
+        sessionStorage.setItem('user', JSON.stringify(currentUser));
+      } catch (err) {
+        // Cookie expired or invalid — clear user display data
+        sessionStorage.removeItem('user');
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    const token = sessionStorage.getItem("token");
-
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-
-      const response = await authAPI.getMe();
-
-      const {
-        id,
-        name,
-        email,
-        isSuperAdmin,
-        superAdmin
-      } = response.data;
-
-      const isAdmin =
-        isSuperAdmin !== undefined
-          ? isSuperAdmin
-          : (superAdmin ?? false);
-
-      const currentUser = {
-        id,
-        name,
-        email,
-        isSuperAdmin: isAdmin,
-      };
-
-      setUser(currentUser);
-
-      sessionStorage.setItem(
-        "user",
-        JSON.stringify(currentUser)
-      );
-
-    } catch (err) {
-
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("user");
-
-      setUser(null);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-  };
-
-  initializeAuth();
-
-}, []);
+    initializeAuth();
+  }, []);
 
   const login = async (email, password) => {
     try {
       const response = await authAPI.login(email, password);
-      const { id, name, email: userEmail, isSuperAdmin, superAdmin, token } = response.data;
+      const { id, name, email: userEmail, isSuperAdmin, superAdmin } = response.data;
       const isAdmin = isSuperAdmin !== undefined ? isSuperAdmin : (superAdmin !== undefined ? superAdmin : false);
       
-      sessionStorage.setItem('token', token);
+      // Only store display info — token is in HttpOnly cookie (invisible to JS)
       sessionStorage.setItem('user', JSON.stringify({ id, name, email: userEmail, isSuperAdmin: isAdmin }));
       setUser({ id, name, email: userEmail, isSuperAdmin: isAdmin });
       return response.data;
@@ -97,10 +59,10 @@ export const AuthProvider = ({ children }) => {
   const googleLogin = async (email, name, isSignUp = false) => {
     try {
       const response = await authAPI.googleLogin(email, name, isSignUp);
-      const { id, name: userName, email: userEmail, isSuperAdmin, superAdmin, token } = response.data;
+      const { id, name: userName, email: userEmail, isSuperAdmin, superAdmin } = response.data;
       const isAdmin = isSuperAdmin !== undefined ? isSuperAdmin : (superAdmin !== undefined ? superAdmin : false);
       
-      sessionStorage.setItem('token', token);
+      // Only store display info — token is in HttpOnly cookie (invisible to JS)
       sessionStorage.setItem('user', JSON.stringify({ id, name: userName, email: userEmail, isSuperAdmin: isAdmin }));
       setUser({ id, name: userName, email: userEmail, isSuperAdmin: isAdmin });
       return response.data;
@@ -113,7 +75,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await authAPI.logout();
     } catch (err) {
-      console.warn("Failed to clear cookie on backend: ", err);
+      // Logout cookie cleanup failed — continue with local cleanup
     }
     sessionStorage.clear();
     setUser(null);

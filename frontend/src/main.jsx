@@ -5,6 +5,14 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import { SocketProvider } from './context/SocketContext'
 
+// Clear any legacy leftover token/user keys in localStorage
+try {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+} catch (e) {
+  console.warn('Failed to clean up legacy storage:', e);
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
