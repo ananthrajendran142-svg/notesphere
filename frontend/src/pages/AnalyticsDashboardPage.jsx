@@ -163,8 +163,8 @@ const AnalyticsDashboardPage = () => {
           <h2 className="text-sm font-bold text-notion-text">Workspace Audit Logs</h2>
         </div>
 
-        <div className="border border-notion-border rounded-lg overflow-hidden bg-white shadow-sm">
-          <table className="w-full text-left border-collapse">
+        <div className="border border-notion-border rounded-lg overflow-x-auto bg-white shadow-sm">
+          <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
               <tr className="bg-notion-sidebar border-b border-notion-border text-notion-secondary text-[9px] font-bold uppercase tracking-wider">
                 <th className="px-4 py-2.5">Timestamp</th>

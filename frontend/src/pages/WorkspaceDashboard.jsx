@@ -203,8 +203,8 @@ const WorkspaceDashboard = () => {
             Members List ({members.length})
           </h2>
 
-          <div className="border border-notion-border rounded-lg overflow-hidden bg-white">
-            <table className="w-full text-left border-collapse">
+          <div className="border border-notion-border rounded-lg overflow-x-auto bg-white">
+            <table className="w-full text-left border-collapse min-w-[480px]">
               <thead>
                 <tr className="bg-notion-sidebar border-b border-notion-border text-notion-secondary text-[10px] font-semibold uppercase tracking-wider">
                   <th className="px-4 py-2.5">User</th>
@@ -227,9 +227,9 @@ const WorkspaceDashboard = () => {
                           <select
                             value={m.role}
                             onChange={(e) => handleRoleChange(m.userId, e.target.value)}
-                            className="border border-notion-border rounded px-1.5 py-0.5 text-[10px] font-medium focus:outline-none"
+                            className="border border-notion-border rounded px-1.5 py-0.5 text-[9px] font-semibold bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-200 focus:outline-none max-w-[85px] cursor-pointer"
                           >
-                            <option value="OWNER">Transfer Owner</option>
+                            <option value="OWNER">Owner</option>
                             <option value="ADMIN">Admin</option>
                             <option value="MEMBER">Member</option>
                             <option value="VIEWER">Viewer</option>

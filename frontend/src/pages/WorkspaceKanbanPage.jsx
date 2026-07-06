@@ -18,6 +18,7 @@ const WorkspaceKanbanPage = () => {
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
+  const [activeColumn, setActiveColumn] = useState('TODO');
   
   // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
@@ -392,6 +393,31 @@ const WorkspaceKanbanPage = () => {
         </div>
       )}
 
+      {/* Mobile Tab Bar */}
+      <div className="flex md:hidden border border-slate-200 rounded-lg p-0.5 bg-slate-200/60 mb-4 select-none">
+        <button
+          type="button"
+          onClick={() => setActiveColumn('TODO')}
+          className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${activeColumn === 'TODO' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-705'}`}
+        >
+          To Do ({getTasksByStatus('TODO').length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveColumn('IN_PROGRESS')}
+          className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${activeColumn === 'IN_PROGRESS' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-705'}`}
+        >
+          In Progress ({getTasksByStatus('IN_PROGRESS').length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveColumn('DONE')}
+          className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-all ${activeColumn === 'DONE' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-705'}`}
+        >
+          Completed ({getTasksByStatus('DONE').length})
+        </button>
+      </div>
+
       {/* Kanban Board Columns Container */}
       <div className="flex-1 flex gap-4 min-h-0 overflow-x-auto pb-4 select-none">
         
@@ -399,7 +425,7 @@ const WorkspaceKanbanPage = () => {
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, 'TODO')}
-          className="flex-1 min-w-[280px] max-w-[360px] bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full"
+          className={`flex-grow md:flex-1 min-w-0 md:min-w-[280px] max-w-[420px] md:max-w-[360px] mx-auto md:mx-0 w-full bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full ${activeColumn === 'TODO' ? 'flex' : 'hidden md:flex'}`}
         >
           <div className="p-3 flex items-center justify-between border-b border-slate-200">
             <div className="flex items-center gap-2">
@@ -426,7 +452,7 @@ const WorkspaceKanbanPage = () => {
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, 'IN_PROGRESS')}
-          className="flex-1 min-w-[280px] max-w-[360px] bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full"
+          className={`flex-grow md:flex-1 min-w-0 md:min-w-[280px] max-w-[420px] md:max-w-[360px] mx-auto md:mx-0 w-full bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full ${activeColumn === 'IN_PROGRESS' ? 'flex' : 'hidden md:flex'}`}
         >
           <div className="p-3 flex items-center justify-between border-b border-slate-200">
             <div className="flex items-center gap-2">
@@ -453,7 +479,7 @@ const WorkspaceKanbanPage = () => {
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, 'DONE')}
-          className="flex-1 min-w-[280px] max-w-[360px] bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full"
+          className={`flex-grow md:flex-1 min-w-0 md:min-w-[280px] max-w-[420px] md:max-w-[360px] mx-auto md:mx-0 w-full bg-slate-100/80 border border-slate-200 rounded-xl flex flex-col h-full ${activeColumn === 'DONE' ? 'flex' : 'hidden md:flex'}`}
         >
           <div className="p-3 flex items-center justify-between border-b border-slate-200">
             <div className="flex items-center gap-2">

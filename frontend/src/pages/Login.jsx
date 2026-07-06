@@ -68,7 +68,7 @@ const Login = () => {
         if (btnContainer) {
           window.google.accounts.id.renderButton(
             btnContainer,
-            { theme: "outline", size: "medium", width: 150 }
+            { theme: "outline", size: "large", width: 280 }
           );
         }
       }
@@ -264,17 +264,17 @@ const Login = () => {
           {activeTab !== 'forgot' && (
             <>
               {/* Social Logins */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col items-center gap-3 w-full">
                 {/* Google Login Container */}
-                <div className="w-full flex items-center justify-center">
-                  <div id="google-signin-button" className="w-full"></div>
+                <div className="w-full flex justify-center">
+                  <div id="google-signin-button" style={{ width: '280px', height: '40px' }}></div>
                 </div>
 
                 {/* Microsoft Login */}
                 <button
                   onClick={() => handleSelectGoogleAccount('microsoft@notesphere.com', 'Microsoft User')}
                   type="button"
-                  className="flex items-center justify-center gap-2 py-2 px-3 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-700 text-xs font-semibold shadow-sm hover:bg-slate-50 transition-all cursor-pointer dark:bg-slate-800 dark:border-slate-700 dark:text-slate-355 dark:hover:bg-slate-750"
+                  className="flex items-center justify-center gap-2.5 w-full max-w-[280px] h-[40px] bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-700 text-xs font-semibold shadow-sm hover:bg-slate-50 transition-all cursor-pointer dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-750"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 23 23">
                     <path fill="#f35325" d="M0 0h10v10H0z" />
