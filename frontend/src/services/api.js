@@ -98,6 +98,15 @@ export const aiAPI = {
   extractTasks: (noteId) => api.post(`/api/notes/${noteId}/ai/extract-tasks`),
   askAssistant: (workspaceId, query) => api.post(`/api/workspaces/${workspaceId}/ai/assistant`, { query }),
   semanticSearch: (workspaceId, query) => api.get(`/api/workspaces/${workspaceId}/ai/search`, { params: { query } }),
+  transcribeVoice: (noteId, audioBlob) => {
+    const formData = new FormData();
+    formData.append('file', audioBlob, 'recording.webm');
+    return api.post(`/api/notes/${noteId}/ai/voice-transcribe`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
 };
 
 export const adminAPI = {

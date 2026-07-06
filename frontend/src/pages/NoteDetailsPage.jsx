@@ -7,10 +7,12 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { noteAPI, commentAPI, fileAPI, aiAPI } from '../services/api';
 import { 
-  Sparkles, FileText, History, MessageCircle, ArrowLeft, Trash2, 
-  Bold, Italic, Strikethrough, Heading1, Heading2, List, ListOrdered, 
-  Quote, Code, Upload, Download, Reply, Send, Calendar, CheckSquare 
+  ArrowLeft, MessageCircle, Upload, History, Sparkles, 
+  CheckSquare, Download, Trash2, Bold, Italic, Strikethrough, 
+  Heading1, Heading2, List, ListOrdered, Quote, Code, Send,
+  FileText, User, Calendar, Mic
 } from 'lucide-react';
+import VoiceRecorderModal from '../components/VoiceRecorderModal';
 
 const NoteDetailsPage = () => {
   const { workspaceId, noteId } = useParams();
@@ -24,6 +26,7 @@ const NoteDetailsPage = () => {
   
   // Right Sidebar Tab: 'comments' | 'attachments' | 'history' | 'ai' | null
   const [activeTab, setActiveTab] = useState('comments');
+  const [isMicModalOpen, setIsMicModalOpen] = useState(false);
   const [typingUsers, setTypingUsers] = useState({});
 
   // Comments State
@@ -359,6 +362,12 @@ const NoteDetailsPage = () => {
     ? `${typingList.join(' and ')} ${typingList.length === 1 ? 'is' : 'are'} typing...`
     : '';
 
+  const handleVoiceTranscribeSuccess = (formattedHtml) => {
+    if (editor && formattedHtml) {
+      editor.commands.insertContent(formattedHtml);
+    }
+  };
+
   return (
     <div className="h-full flex overflow-hidden text-xs">
       {/* Editor Space */}
@@ -405,6 +414,15 @@ const NoteDetailsPage = () => {
                 title="Groq AI Features"
               >
                 <Sparkles size={15} className="text-purple-600" />
+              </button>
+            )}
+            {user && !user.isSuperAdmin && (
+              <button 
+                onClick={() => setIsMicModalOpen(true)}
+                className="p-1.5 rounded transition-colors text-notion-secondary hover:text-rose-600 hover:bg-rose-50/50"
+                title="Voice Dictation (AI Transcribe)"
+              >
+                <Mic size={15} />
               </button>
             )}
             <div className="h-4 w-px bg-notion-border mx-1"></div>
@@ -792,6 +810,12 @@ const NoteDetailsPage = () => {
           </div>
         </div>
       )}
+      <VoiceRecorderModal 
+        isOpen={isMicModalOpen}
+        onClose={() => setIsMicModalOpen(false)}
+        onUploadSuccess={handleVoiceTranscribeSuccess}
+        noteId={noteId}
+      />
     </div>
   );
 };
