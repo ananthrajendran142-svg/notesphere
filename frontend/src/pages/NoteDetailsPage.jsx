@@ -362,20 +362,20 @@ const NoteDetailsPage = () => {
   return (
     <div className="h-full flex overflow-hidden text-xs">
       {/* Editor Space */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white h-full overflow-y-auto p-8 relative">
+      <div className="flex-1 flex flex-col min-w-0 bg-white h-full overflow-y-auto p-4 sm:p-8 relative">
         {/* Editor Utilities bar */}
-        <div className="flex items-center justify-between border-b border-notion-border pb-3 mb-6 select-none">
-          <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-between border-b border-notion-border pb-3 mb-6 select-none gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center space-x-1.5">
             <button 
               onClick={() => navigate(`/workspaces/${workspaceId}`)}
               className="p-1 hover:bg-notion-hover rounded text-notion-secondary hover:text-notion-text transition-colors"
             >
               <ArrowLeft size={16} />
             </button>
-            <span className="text-[10px] text-notion-secondary font-medium uppercase tracking-wider">Note Editor</span>
+            <span className="hidden sm:inline-block text-[10px] text-notion-secondary font-medium uppercase tracking-wider">Note Editor</span>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 flex-wrap sm:flex-nowrap gap-y-1">
             {/* Tab switchers */}
             <button 
               onClick={() => setActiveTab(activeTab === 'comments' ? null : 'comments')}
@@ -408,61 +408,53 @@ const NoteDetailsPage = () => {
               </button>
             )}
             <div className="h-4 w-px bg-notion-border mx-1"></div>
+            
             <button
-  onClick={handleManualSave}
-  className={`flex items-center px-2.5 py-1 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded text-[10px] font-semibold transition-colors gap-1 ${
-    saveStatus === "Saving..." ? "animate-pulse" : ""
-  }`}
-  title="Save Document"
->
-  <CheckSquare size={12} />
-  {saveStatus}
-</button>
+              onClick={handleManualSave}
+              className={`flex items-center px-2 py-1 sm:px-2.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded text-[10px] font-semibold transition-colors gap-1 ${
+                saveStatus === "Saving..." ? "animate-pulse" : ""
+              }`}
+              title="Save Document"
+            >
+              <CheckSquare size={12} />
+              <span className="hidden sm:inline">{saveStatus}</span>
+            </button>
 
-<button
-  onClick={handleExportPdf}
-  className="flex items-center px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded text-[10px] font-semibold transition-colors gap-1"
-  title="Export as PDF"
->
-  <Download size={12} />
-  Export PDF
-</button>
+            <button
+              onClick={handleExportPdf}
+              className="flex items-center px-2 py-1 sm:px-2.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded text-[10px] font-semibold transition-colors gap-1"
+              title="Export as PDF"
+            >
+              <Download size={12} />
+              <span className="hidden sm:inline">Export PDF</span>
+            </button>
 
-<button
-  onClick={handleDeleteNote}
-  className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-  title="Delete Note"
->
-  <Trash2 size={15} />
-</button>
+            <button
+              onClick={handleDeleteNote}
+              className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+              title="Delete Note"
+            >
+              <Trash2 size={15} />
+            </button>
             
           </div>
         </div>
 
         {/* Note title */}
         <div className="max-w-[720px] mx-auto w-full mb-2">
-          <div className="flex items-center justify-between gap-4">
-            <input
-              type="text"
-              value={note?.title || ''}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  editor?.commands.focus();
-                }
-              }}
-              className="flex-1 text-3xl font-bold text-notion-text border-none outline-none focus:ring-0 placeholder:text-gray-200 bg-transparent"
-              placeholder="Untitled Note"
-            />
-            <button
-              onClick={() => editor?.commands.focus()}
-              className="flex items-center px-2.5 py-1 text-[10px] font-semibold text-notion-secondary hover:text-notion-text hover:bg-notion-hover border border-notion-border rounded transition-colors whitespace-nowrap"
-              title="Focus editor content"
-            >
-              Start Writing ↵
-            </button>
-          </div>
+          <input
+            type="text"
+            value={note?.title || ''}
+            onChange={(e) => handleTitleChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                editor?.commands.focus();
+              }
+            }}
+            className="w-full text-3xl font-bold text-notion-text border-none outline-none focus:ring-0 placeholder:text-gray-200 bg-transparent"
+            placeholder="Untitled Note"
+          />
           {typingText && (
             <p className="text-[10px] text-notion-focus italic h-4 mt-1 transition-opacity animate-pulse">{typingText}</p>
           )}

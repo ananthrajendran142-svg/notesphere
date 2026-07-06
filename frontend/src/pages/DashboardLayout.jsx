@@ -162,7 +162,7 @@ const DashboardLayout = () => {
   const currentNote = notes.find(n => n.id === parseInt(noteId));
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white text-notion-text relative">
+    <div className="flex h-screen w-full overflow-hidden bg-white text-notion-text relative">
       {/* Mobile Sidebar backdrop */}
       {isSidebarOpen && (
         <div 
@@ -195,7 +195,7 @@ const DashboardLayout = () => {
                     <p className="text-xs font-semibold truncate leading-tight">
                       {selectedWorkspace ? selectedWorkspace.name : 'Select Workspace'}
                     </p>
-                    <p className="text-[10px] text-notion-secondary truncate leading-none">
+                    <p className="text-[10px] text-notion-secondary min-w-0 leading-none">
                       {selectedWorkspace ? `${selectedWorkspace.memberCount} members` : 'Click to select'}
                     </p>
                   </div>
@@ -367,9 +367,9 @@ const DashboardLayout = () => {
       {/* Main Workspace Frame */}
       <div className="flex-1 flex flex-col min-w-0 bg-white">
         {/* Top Header */}
-        <header className="h-[48px] border-b border-notion-border px-6 flex items-center justify-between bg-white select-none">
+        <header className="h-[48px] border-b border-notion-border px-4 sm:px-6 flex items-center justify-between bg-white select-none gap-2">
           {/* Breadcrumb paths */}
-          <div className="flex items-center space-x-2 text-xs text-notion-secondary truncate">
+          <div className="flex items-center space-x-2 text-xs text-notion-secondary min-w-0">
             <button
               onClick={() => setIsSidebarOpen(true)}
               className="p-1 text-notion-secondary hover:text-notion-text md:hidden mr-1 rounded hover:bg-notion-hover"
