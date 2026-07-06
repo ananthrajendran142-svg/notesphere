@@ -68,4 +68,29 @@ public class AiController {
         }
         return ResponseEntity.ok(result);
     }
+
+    @PostMapping("/api/notes/{noteId}/ai/voice-transcribe")
+    public ResponseEntity<java.util.Map<String, String>> transcribeVoice(
+            @PathVariable Long noteId,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+        
+        // Enforce membership check
+        noteService.getNote(noteId, userDetails.getUser());
+        
+        try {
+            byte[] bytes = file.getBytes();
+            String rawTranscript = groqService.transcribeAudio(bytes, file.getOriginalFilename());
+            String formattedHtml = groqService.formatTranscript(rawTranscript);
+            
+            java.util.Map<String, String> response = new java.util.HashMap<>();
+            response.put("rawText", rawTranscript);
+            response.put("formattedText", formattedHtml);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            java.util.Map<String, String> errResponse = new java.util.HashMap<>();
+            errResponse.put("error", "Failed to process audio file: " + e.getMessage());
+            return ResponseEntity.status(500).body(errResponse);
+        }
+    }
 }

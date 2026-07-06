@@ -304,4 +304,64 @@ public class GroqService {
         if (text.length() <= length) return text;
         return text.substring(0, length) + "...";
     }
+
+    public String transcribeAudio(byte[] audioBytes, String filename) {
+        if (isApiKeyPlaceholder()) {
+            return "This is a local mock transcription of your speech because the Groq API key is currently set to a placeholder. To enable actual voice recognition, please add a valid Groq API key to application.properties.";
+        }
+
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+            headers.set("Authorization", "Bearer " + apiKey);
+
+            org.springframework.util.MultiValueMap<String, Object> body = new org.springframework.util.LinkedMultiValueMap<>();
+            
+            org.springframework.core.io.ByteArrayResource fileResource = new org.springframework.core.io.ByteArrayResource(audioBytes) {
+                @Override
+                public String getFilename() {
+                    return filename != null ? filename : "recording.webm";
+                }
+            };
+            
+            body.add("file", fileResource);
+            body.add("model", "whisper-large-v3");
+
+            HttpEntity<org.springframework.util.MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity("https://api.groq.com/openai/v1/audio/transcriptions", entity, String.class);
+
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                JsonNode root = objectMapper.readTree(response.getBody());
+                return root.path("text").asText();
+            }
+        } catch (Exception e) {
+            System.err.println("Error calling Groq Whisper API: " + e.getMessage());
+            return "Transcription failed. Details: " + e.getMessage();
+        }
+        return "Failed to receive transcription from Groq AI Whisper service.";
+    }
+
+    public String formatTranscript(String rawTranscript) {
+        if (rawTranscript == null || rawTranscript.trim().isEmpty()) {
+            return "";
+        }
+        if (isApiKeyPlaceholder()) {
+            return "<p><strong>Meeting Notes Summary (Mock)</strong></p><ul><li>Discussed project timeline and security integrations.</li><li><strong>Action Item:</strong> Finalize JWT HttpOnly cookie settings by Friday.</li><li>Approved the transition to mobile segmented column views for Kanban board.</li></ul>";
+        }
+
+        String systemPrompt = "You are a professional meeting assistant. Clean up the following raw speech-to-text transcript. " +
+                "Correct any grammatical mistakes, remove filler words (like 'um', 'uh', 'like'), and format it into clean, styled HTML content. " +
+                "Use bullet points (<ul>, <li>), bold text (<strong>), and headings (<h2>, <h3>) to make it highly structured and readable. " +
+                "If any action items or tasks are mentioned, highlight them in a separate section. " +
+                "Return ONLY the clean, formatted HTML snippet ready for insertion. Do not write markdown, do not wrap in ```html backticks, and do not write any introductory or conclusion conversational text.";
+
+        String aiResult = callGroq(systemPrompt, rawTranscript);
+        
+        // Clean markdown backticks if AI wrapped it
+        String cleaned = aiResult.trim();
+        if (cleaned.startsWith("```")) {
+            cleaned = cleaned.replaceAll("^```[a-zA-Z]*\\n", "").replaceAll("\\n```$", "");
+        }
+        return cleaned.trim();
+    }
 }
